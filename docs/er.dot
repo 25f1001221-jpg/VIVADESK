@@ -1,0 +1,28 @@
+digraph ER {
+  rankdir=LR; nodesep=0.35; ranksep=0.9; dpi=170;
+  node [shape=plain, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9, color="#1f4d45", arrowhead=crow, arrowtail=tee, dir=both];
+
+  users [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#1f4d45"><font color="white"><b>users</b></font></td></tr>
+    <tr><td align="left">id (PK)<br align="left"/>role, name<br align="left"/>email (unique)<br align="left"/>password_hash<br align="left"/>phone, department<br align="left"/>status<br align="left"/></td></tr></table>>];
+  courses [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#1f4d45"><font color="white"><b>courses</b></font></td></tr>
+    <tr><td align="left">id (PK)<br align="left"/>code (unique)<br align="left"/>name, description<br align="left"/>status<br align="left"/></td></tr></table>>];
+  exams [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#1f4d45"><font color="white"><b>exams</b></font></td></tr>
+    <tr><td align="left">id (PK)<br align="left"/>course_id (FK)<br align="left"/>name, kind<br align="left"/>duration_min, max_marks<br align="left"/>create_start / create_end<br align="left"/>book_start / book_end<br align="left"/>stage<br align="left"/></td></tr></table>>];
+  exam_examiners [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#c0553a"><font color="white"><b>exam_examiners</b></font></td></tr>
+    <tr><td align="left">exam_id (PK, FK)<br align="left"/>examiner_id (PK, FK)<br align="left"/></td></tr></table>>];
+  rubrics [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#1f4d45"><font color="white"><b>rubrics</b></font></td></tr>
+    <tr><td align="left">id (PK)<br align="left"/>exam_id (FK)<br align="left"/>criterion<br align="left"/>max_marks, weight<br align="left"/>description<br align="left"/></td></tr></table>>];
+  slots [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#1f4d45"><font color="white"><b>slots</b></font></td></tr>
+    <tr><td align="left">id (PK)<br align="left"/>exam_id (FK)<br align="left"/>examiner_id (FK)<br align="left"/>slot_date, start/end_time<br align="left"/>capacity, status<br align="left"/></td></tr></table>>];
+  bookings [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#1f4d45"><font color="white"><b>bookings</b></font></td></tr>
+    <tr><td align="left">id (PK)<br align="left"/>student_id (FK)<br align="left"/>slot_id (FK)<br align="left"/>exam_id (FK)<br align="left"/>booked_at, status<br align="left"/></td></tr></table>>];
+  evaluations [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#1f4d45"><font color="white"><b>evaluations</b></font></td></tr>
+    <tr><td align="left">id (PK)<br align="left"/>booking_id (FK, unique)<br align="left"/>total, remarks<br align="left"/>published, evaluated_at<br align="left"/></td></tr></table>>];
+  scores [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#c0553a"><font color="white"><b>scores</b></font></td></tr>
+    <tr><td align="left">evaluation_id (PK, FK)<br align="left"/>rubric_id (PK, FK)<br align="left"/>marks<br align="left"/></td></tr></table>>];
+
+  courses -> exams; exams -> rubrics; exams -> exam_examiners; users -> exam_examiners;
+  exams -> slots; users -> slots [label="examiner"]; slots -> bookings; users -> bookings [label="student"];
+  exams -> bookings; bookings -> evaluations [arrowhead=tee]; evaluations -> scores; rubrics -> scores;
+}

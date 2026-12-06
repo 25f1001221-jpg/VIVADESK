@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_ui.html" import pill %}
+{% block body %}
+<a class="small" href="{{ url_for('examiner.exam_slots', eid=slot.exam_id) }}">&larr; {{ slot.exam_name }}</a>
+<h1 class="mt-1">Slot {{ slot.slot_date }}, {{ slot.start_time }}-{{ slot.end_time }}</h1>
+{% if not ready %}<div class="alert alert-info py-2">Marks can be entered once the slot date arrives.</div>{% endif %}
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Student</th><th>Booking</th><th>Evaluation</th><th></th></tr></thead>
+  {% for r in rows %}
+  <tr><td>{{ r.name }}<div class="small text-muted">{{ r.email }}</div></td><td>{{ pill(r.status) }}</td>
+    <td>{% if r.total is not none %}{{ r.total }} marks {{ pill('published') if r.published else pill('draft') }}{% else %}<span class="text-muted">pending</span>{% endif %}</td>
+    <td class="text-end">{% if ready and not r.published %}<a class="btn btn-sm btn-pine" href="{{ url_for('examiner.evaluate', bid=r.id) }}">{{ 'Edit marks' if r.eval_id else 'Evaluate' }}</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="4" class="text-center text-muted py-4">Nobody has booked this slot.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

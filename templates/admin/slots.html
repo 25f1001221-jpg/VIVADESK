@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_ui.html" import pill, seats %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1>All slots</h1>
+  <form method="get" class="d-flex gap-2"><select name="exam" class="form-select form-select-sm" onchange="this.form.submit()">
+    <option value="">All examinations</option>
+    {% for e in exams %}<option value="{{ e.id }}" {{ 'selected' if eid == e.id }}>{{ e.name }}</option>{% endfor %}</select></form></div>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>#</th><th>Examination</th><th>Date</th><th>Time</th><th>Examiner</th><th>Seats</th><th>Status</th></tr></thead>
+  {% for s in rows %}
+  <tr><td>{{ s.id }}</td><td>{{ s.exam_name }}</td><td>{{ s.slot_date }}</td><td>{{ s.start_time }}-{{ s.end_time }}</td>
+    <td>{{ s.examiner_name }}
+      {% if s.status == 'active' and team.get(s.exam_id, [])|length > 1 %}
+      <details><summary>change</summary>
+        <form method="post" action="{{ url_for('admin.slot_examiner', sid=s.id) }}" class="d-flex gap-1 mt-1">{{ csrf_field() }}
+          <select name="examiner_id" class="form-select form-select-sm">
+            {% for u in team[s.exam_id] %}<option value="{{ u.id }}" {{ 'selected' if u.id == s.examiner_id }}>{{ u.name }}</option>{% endfor %}</select>
+          <button class="btn btn-sm btn-pine">Set</button></form></details>
+      {% endif %}</td>
+    <td>{{ seats(s.taken, s.capacity) }}</td><td>{{ pill(slot_state(s)) }}</td></tr>
+  {% else %}<tr><td colspan="7" class="text-center text-muted py-4">No slots.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body %}
+<a class="small" href="{{ back }}">&larr; Back to slot</a>
+<h1 class="mt-1 mb-0">{{ b.student }}</h1>
+<div class="text-muted mb-3">{{ b.exam_name }} &middot; {{ b.slot_date }} {{ b.start_time }} &middot; out of {{ b.max_marks }}</div>
+<div class="card" style="max-width:700px"><div class="card-body">
+  <form method="post">{{ csrf_field() }}
+    {% for r in rubrics %}
+    <div class="row mb-3 align-items-center">
+      <div class="col-sm-7"><b>{{ r.criterion }}</b> <span class="small text-muted">(weight {{ r.weight|round(1) }})</span>
+        <div class="small text-muted">{{ r.description or '' }}</div></div>
+      <div class="col-sm-5"><div class="input-group">
+        <input type="number" step="any" min="0" max="{{ r.max_marks }}" name="m_{{ r.id }}" class="form-control"
+          value="{{ marks.get(r.id, '') if marks.get(r.id) is not none else '' }}" required>
+        <span class="input-group-text">/ {{ r.max_marks|round(1) }}</span></div></div>
+    </div>
+    {% else %}<p class="text-danger">This exam has no rubric criteria. Ask the admin to add some.</p>{% endfor %}
+    <div class="mb-3"><label class="form-label">Remarks for the student</label>
+      <textarea name="remarks" rows="3" class="form-control">{{ remarks }}</textarea></div>
+    <p class="small text-muted">The final score is calculated from each criterion's weightage and scaled to {{ b.max_marks }}.</p>
+    <button class="btn btn-pine" {{ 'disabled' if not rubrics }}>Submit marks</button>
+  </form>
+</div></div>
+{% endblock %}

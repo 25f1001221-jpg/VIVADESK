@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block body %}
+<h1 class="mb-3">My profile</h1>
+<div class="card" style="max-width:560px"><div class="card-body">
+  <form method="post">
+    {{ csrf_field() }}
+    <div class="mb-3"><label class="form-label">Email (cannot be changed)</label>
+      <input class="form-control" value="{{ me.email }}" disabled></div>
+    <div class="mb-3"><label class="form-label">Name</label>
+      <input name="name" class="form-control" value="{{ me.name }}" required minlength="2"></div>
+    <div class="row">
+      <div class="col mb-3"><label class="form-label">Phone</label>
+        <input name="phone" class="form-control" value="{{ me.phone or '' }}"></div>
+      {% if me.role == 'examiner' %}
+      <div class="col mb-3"><label class="form-label">Department</label>
+        <input name="department" class="form-control" value="{{ me.department or '' }}"></div>
+      {% endif %}
+    </div>
+    <hr>
+    <p class="small text-muted">Leave the password boxes empty to keep your current password.</p>
+    <div class="row">
+      <div class="col mb-3"><input type="password" name="current_password" class="form-control" placeholder="Current password"></div>
+      <div class="col mb-3"><input type="password" name="new_password" class="form-control" placeholder="New password" minlength="6"></div>
+    </div>
+    <button class="btn btn-pine">Save changes</button>
+  </form>
+</div></div>
+{% endblock %}

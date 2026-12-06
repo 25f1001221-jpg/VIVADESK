@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_ui.html" import pill, seats %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+  <div><h1 class="mb-0">{{ exam.name }}</h1>
+    <div class="text-muted">{{ exam.code }} &middot; {{ exam.course_name }} &middot; {{ exam.kind }} &middot; {{ exam.duration_min }} min &middot; {{ exam.max_marks }} marks</div></div>
+  <div class="d-flex gap-2 align-items-center">{{ pill(stage_label[exam.stage]) }}
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.exam_form', eid=exam.id) }}">Edit details</a>
+    <form method="post" action="{{ url_for('admin.exam_delete', eid=exam.id) }}" onsubmit="return confirm('Delete this examination?')">{{ csrf_field() }}
+      <button class="btn btn-sm btn-outline-danger">Delete</button></form></div>
+</div>
+
+<div class="card mb-3"><div class="card-header">Stage control</div><div class="card-body">
+  <p class="small text-muted mb-2">Slot creation window {{ exam.create_start }} &rarr; {{ exam.create_end }}; booking window {{ exam.book_start }} &rarr; {{ exam.book_end }}.
+    A stage only has an effect while today's date is inside its window.</p>
+  <form method="post" action="{{ url_for('admin.exam_stage', eid=exam.id) }}" class="d-flex flex-wrap gap-2">{{ csrf_field() }}
+    {% for key, label in stages %}
+    <button name="stage" value="{{ key }}" class="btn btn-sm {{ 'btn-pine' if exam.stage == key else 'btn-outline-secondary' }}">{{ label }}</button>
+    {% endfor %}
+  </form></div></div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-7"><div class="card h-100"><div class="card-header">Rubric <span class="small text-muted">(weightage total {{ weight_total|round(1) }})</span></div>
+    <div class="card-body">
+      <table class="table table-sm align-middle">
+        <thead><tr><th>Criterion</th><th>Max</th><th>Weight</th><th></th></tr></thead>
+        {% for r in rubrics %}
+        <tr><td>{{ r.criterion }}<div class="small text-muted">{{ r.description or '' }}</div></td><td>{{ r.max_marks|round(1) }}</td><td>{{ r.weight|round(1) }}</td>
+          <td class="text-end"><details><summary>Edit</summary>
+            <form method="post" action="{{ url_for('admin.rubric_edit', rid=r.id) }}" class="row g-1 text-start mt-1">{{ csrf_field() }}
+              <div class="col-12"><input name="criterion" class="form-control form-control-sm" value="{{ r.criterion }}" required></div>
+              <div class="col-6"><input name="max_marks" type="number" step="any" min="0.5" class="form-control form-control-sm" value="{{ r.max_marks }}"></div>
+              <div class="col-6"><input name="weight" type="number" step="any" min="0.5" class="form-control form-control-sm" value="{{ r.weight }}"></div>
+              <div class="col-12"><input name="description" class="form-control form-control-sm" value="{{ r.description or '' }}"></div>
+              <div class="col-12"><button class="btn btn-sm btn-pine">Update</button></div></form>
+            <form method="post" action="{{ url_for('admin.rubric_delete', rid=r.id) }}">{{ csrf_field() }}<button class="btn btn-sm btn-link text-danger p-0">Remove</button></form>
+          </details></td></tr>
+        {% else %}<tr><td colspan="4" class="text-muted">No criteria yet.</td></tr>{% endfor %}
+      </table>
+      <form method="post" action="{{ url_for('admin.rubric_add', eid=exam.id) }}" class="row g-2">{{ csrf_field() }}
+        <div class="col-md-4"><input name="criterion" class="form-control form-control-sm" placeholder="Criterion" required></div>
+        <div class="col-md-2"><input name="max_marks" type="number" step="any" min="0.5" class="form-control form-control-sm" placeholder="Max" required></div>
+        <div class="col-md-2"><input name="weight" type="number" step="any" min="0.5" class="form-control form-control-sm" placeholder="Weight" required></div>
+        <div class="col-md-3"><input name="description" class="form-control form-control-sm" placeholder="Note"></div>
+        <div class="col-md-1"><button class="btn btn-sm btn-pine">Add</button></div></form>
+    </div></div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-header">Examiners on this exam</div><div class="card-body">
+    <ul class="list-unstyled">
+      {% for u in team %}<li class="d-flex justify-content-between mb-1"><span>{{ u.name }} <small class="text-muted">{{ u.department or '' }}</small></span>
+        <form method="post" action="{{ url_for('admin.exam_unassign', eid=exam.id, uid=u.id) }}">{{ csrf_field() }}<button class="btn btn-sm btn-link text-danger p-0">remove</button></form></li>
+      {% else %}<li class="text-muted">Nobody assigned.</li>{% endfor %}
+    </ul>
+    {% if free %}
+    <form method="post" action="{{ url_for('admin.exam_assign', eid=exam.id) }}" class="d-flex gap-2">{{ csrf_field() }}
+      <select name="examiner_id" class="form-select form-select-sm">{% for u in free %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}</select>
+      <button class="btn btn-sm btn-pine">Assign</button></form>
+    {% endif %}
+  </div></div></div>
+</div>
+
+<div class="card mb-3"><div class="card-header d-flex justify-content-between">
+  <span>Slots ({{ slots|selectattr('status','equalto','active')|list|length }})</span>
+  <a class="small" href="{{ url_for('admin.slots', exam=exam.id) }}">manage &rarr;</a></div>
+  <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+    <thead><tr><th>Date</th><th>Time</th><th>Examiner</th><th>Seats</th><th>Status</th></tr></thead>
+    {% for s in slots if s.status == 'active' %}
+    <tr><td>{{ s.slot_date }}</td><td>{{ s.start_time }}-{{ s.end_time }}</td><td>{{ s.examiner_name }}</td>
+      <td>{{ seats(s.taken, s.capacity) }}</td><td>{{ pill(slot_state(s)) }}</td></tr>
+    {% else %}<tr><td colspan="5" class="text-muted text-center py-3">No slots created yet.</td></tr>{% endfor %}
+  </table></div></div>
+
+<div class="card"><div class="card-header">Results</div><div class="card-body d-flex justify-content-between align-items-center">
+  <span>{{ n_eval }} evaluated, {{ n_pub }} published.</span>
+  <form method="post" action="{{ url_for('admin.exam_publish', eid=exam.id) }}">{{ csrf_field() }}
+    <button class="btn btn-clay btn-sm" {{ 'disabled' if n_eval == n_pub }}>Publish all evaluated results</button></form>
+</div></div>
+{% endblock %}

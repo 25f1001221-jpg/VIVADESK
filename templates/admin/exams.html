@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_ui.html" import pill, search %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1>Examinations</h1>
+  <a class="btn btn-clay" href="{{ url_for('admin.exam_form') }}">+ New examination</a></div>
+{{ search(q, 'Search by examination, course or ID') }}
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>#</th><th>Examination</th><th>Type</th><th>Booking window</th><th>Slots</th><th>Booked</th><th>Stage</th></tr></thead>
+  <tbody>
+  {% for e in rows %}
+  <tr><td>{{ e.id }}</td>
+    <td><a href="{{ url_for('admin.exam_view', eid=e.id) }}"><b>{{ e.name }}</b></a><div class="small text-muted">{{ e.code }} &middot; {{ e.course_name }}</div></td>
+    <td>{{ e.kind }}</td><td class="small">{{ e.book_start }} &rarr; {{ e.book_end }}</td>
+    <td>{{ e.n_slots }}</td><td>{{ e.n_book }}</td><td>{{ pill(stage_label[e.stage]) }}</td></tr>
+  {% else %}<tr><td colspan="7" class="text-center text-muted py-4">Nothing here yet.</td></tr>
+  {% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

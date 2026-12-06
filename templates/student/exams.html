@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_ui.html" import pill %}
+{% block body %}
+<h1 class="mb-3">Examinations</h1>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Search by exam or course"></div>
+  <div class="col-md-3"><select name="course" class="form-select"><option value="">All courses</option>
+    {% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if course == c.id }}>{{ c.code }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select name="kind" class="form-select"><option value="">Any type</option>
+    {% for k in kinds %}<option {{ 'selected' if kind == k }}>{{ k }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-pine w-100">Filter</button></div>
+</form>
+<div class="row g-3">
+  {% for e in rows %}
+  <div class="col-md-6"><div class="card h-100"><div class="card-body">
+    <div class="d-flex justify-content-between"><h2 class="h5">{{ e.name }}</h2>{{ pill(stage_label[e.stage]) }}</div>
+    <div class="text-muted small mb-2">{{ e.code }} &middot; {{ e.course_name }} &middot; {{ e.kind }} &middot; {{ e.duration_min }} min &middot; {{ e.max_marks }} marks</div>
+    <div class="small mb-3">Booking: {{ e.book_start }} &rarr; {{ e.book_end }}</div>
+    <a class="btn btn-sm {{ 'btn-pine' if can_book(e) else 'btn-outline-secondary' }}" href="{{ url_for('student.exam_view', eid=e.id) }}">{{ 'View slots & book' if can_book(e) else 'View details' }}</a>
+  </div></div></div>
+  {% else %}<p class="text-muted">No examinations match your filters.</p>{% endfor %}
+</div>
+{% endblock %}

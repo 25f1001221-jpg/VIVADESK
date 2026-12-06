@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_ui.html" import pill, search %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1>Courses</h1>
+  <button class="btn btn-clay" data-bs-toggle="collapse" data-bs-target="#addc">+ Add course</button></div>
+<div class="collapse mb-3" id="addc"><div class="card"><div class="card-body">
+  <form method="post" class="row g-2">{{ csrf_field() }}
+    <div class="col-md-2"><input name="code" class="form-control" placeholder="Code" required maxlength="12"></div>
+    <div class="col-md-4"><input name="name" class="form-control" placeholder="Course name" required></div>
+    <div class="col-md-4"><input name="description" class="form-control" placeholder="Short description"></div>
+    <div class="col-md-2"><button class="btn btn-pine w-100">Save</button></div>
+  </form></div></div></div>
+{{ search(q, 'Search by code or name') }}
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Code</th><th>Name</th><th>Exams</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for c in rows %}
+  <tr><td><b>{{ c.code }}</b></td><td>{{ c.name }}<div class="small text-muted">{{ c.description or '' }}</div></td>
+    <td>{{ c.n_exams }}</td><td>{{ pill(c.status) }}</td>
+    <td class="text-end">
+      <details><summary>Edit</summary>
+        <form method="post" action="{{ url_for('admin.course_edit', cid=c.id) }}" class="row g-1 mt-1 text-start">{{ csrf_field() }}
+          <div class="col-6"><input name="code" class="form-control form-control-sm" value="{{ c.code }}" required></div>
+          <div class="col-6"><select name="status" class="form-select form-select-sm">
+            <option {{ 'selected' if c.status=='active' }}>active</option><option {{ 'selected' if c.status=='archived' }}>archived</option></select></div>
+          <div class="col-12"><input name="name" class="form-control form-control-sm" value="{{ c.name }}" required></div>
+          <div class="col-12"><input name="description" class="form-control form-control-sm" value="{{ c.description or '' }}"></div>
+          <div class="col-12"><button class="btn btn-sm btn-pine">Update</button></div>
+        </form>
+        <form method="post" action="{{ url_for('admin.course_delete', cid=c.id) }}" onsubmit="return confirm('Delete this course?')">
+          {{ csrf_field() }}<button class="btn btn-sm btn-link text-danger p-0 mt-1">Delete course</button></form>
+      </details></td></tr>
+  {% else %}<tr><td colspan="5" class="text-center text-muted py-4">No courses found.</td></tr>
+  {% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

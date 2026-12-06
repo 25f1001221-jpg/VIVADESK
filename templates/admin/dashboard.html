@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_ui.html" import pill %}
+{% block title %}Overview - VivaDesk{% endblock %}
+{% block body %}
+<h1 class="mb-3">Exam office overview</h1>
+{% if s.pending %}
+<div class="alert alert-warning py-2">{{ s.pending }} examiner registration{{ 's' if s.pending > 1 }} waiting for approval.
+  <a href="{{ url_for('admin.examiners') }}">Review</a></div>
+{% endif %}
+<div class="row g-3 mb-4">
+  {% for label, key in [('Courses','courses'),('Examinations','exams'),('Examiners','examiners'),('Students','students'),('Open slots','slots'),('Bookings','bookings')] %}
+  <div class="col-6 col-md-4 col-lg-2"><div class="stat"><b>{{ s[key] }}</b><small>{{ label }}</small></div></div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card"><div class="card-header">Bookings per examination</div>
+    <div class="card-body"><canvas id="c1" height="220"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-header">Examiner workload</div>
+    <div class="card-body"><canvas id="c2" height="260"></canvas></div></div></div>
+  <div class="col-lg-3"><div class="card"><div class="card-header">Evaluation progress</div>
+    <div class="card-body"><canvas id="c3" height="260"></canvas></div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const d = {{ charts|tojson }};
+  const pine = '#1f4d45', clay = '#c0553a', sand = '#d9cfb8';
+  new Chart(c1, {type: 'bar', data: {labels: d.exam_labels, datasets: [{data: d.exam_vals, backgroundColor: pine}]},
+    options: {plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}});
+  new Chart(c2, {type: 'bar', data: {labels: d.load_labels, datasets: [{data: d.load_vals, backgroundColor: clay}]},
+    options: {indexAxis: 'y', plugins: {legend: {display: false}}, scales: {x: {beginAtZero: true, ticks: {precision: 0}}}}});
+  new Chart(c3, {type: 'doughnut', data: {labels: ['Evaluated', 'Waiting'], datasets: [{data: [d.evaluated, d.waiting], backgroundColor: [pine, sand]}]},
+    options: {plugins: {legend: {position: 'bottom'}}}});
+</script>
+{% endblock %}

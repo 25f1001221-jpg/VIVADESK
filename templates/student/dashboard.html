@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_ui.html" import pill %}
+{% block body %}
+<h1 class="mb-3">Hello, {{ me.name.split()[0] }}</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="stat"><b>{{ open_exams|length }}</b><small>Exams open for booking</small></div></div>
+  <div class="col-6 col-md-3"><div class="stat"><b>{{ open_slots }}</b><small>Slots with free seats</small></div></div>
+  <div class="col-6 col-md-3"><div class="stat"><b>{{ upcoming|length }}</b><small>Upcoming exams</small></div></div>
+  <div class="col-6 col-md-3"><div class="stat"><b>{{ results|length }}</b><small>Published results</small></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-header">Upcoming examinations</div>
+    <ul class="list-group list-group-flush">
+      {% for b in upcoming %}<li class="list-group-item d-flex justify-content-between">
+        <span><b>{{ b.exam_name }}</b><br><small class="text-muted">{{ b.slot_date }}, {{ b.start_time }}-{{ b.end_time }} with {{ b.examiner }}</small></span>{{ pill(b.status) }}</li>
+      {% else %}<li class="list-group-item text-muted">Nothing scheduled. <a href="{{ url_for('student.exams') }}">Browse examinations</a></li>{% endfor %}
+    </ul></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header">Open for booking</div>
+    <ul class="list-group list-group-flush">
+      {% for e in open_exams %}<li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>{{ e.name }}<br><small class="text-muted">until {{ e.book_end }}</small></span>
+        <a class="btn btn-sm btn-pine" href="{{ url_for('student.exam_view', eid=e.id) }}">Book</a></li>
+      {% else %}<li class="list-group-item text-muted">No examination is accepting bookings right now.</li>{% endfor %}
+    </ul></div></div>
+</div>
+{% endblock %}

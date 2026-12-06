@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Sign in - VivaDesk{% endblock %}
+{% block body %}
+<div class="auth-box">
+  <h1 class="mb-1">Welcome back</h1>
+  <p class="text-muted">Sign in to book or manage examination slots.</p>
+  <div class="card"><div class="card-body">
+    <form method="post">
+      {{ csrf_field() }}
+      <div class="mb-3"><label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" required autofocus></div>
+      <div class="mb-3"><label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" required></div>
+      <button class="btn btn-pine w-100">Sign in</button>
+    </form>
+  </div></div>
+  <p class="mt-3 text-center small">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+/* VivaDesk - small layer on top of Bootstrap 5 */
+:root {
+  --paper: #f5f0e6;
+  --ink: #26302c;
+  --pine: #194d21;
+  --pine-dark: #0b2d18;
+  --clay: #c0673a;
+  --line: #ddd4c2;
+}
+body { background: var(--paper); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+h1, h2, h3, .brand { font-family: Georgia, "Times New Roman", serif; }
+h1 { font-size: 1.7rem; }
+.brand { font-size: 1.35rem; letter-spacing: .3px; color: #fff !important; }
+.brand span { color: #f1b9a6; }
+.topbar { background: var(--pine); }
+.topbar .nav-link { color: #d6e4df; padding: .35rem .7rem; border-radius: 4px; }
+.topbar .nav-link:hover, .topbar .nav-link.active { color: #fff; background: var(--pine-dark); }
+.card { border: 1px solid var(--line); border-radius: 6px; background: #fffdf8; box-shadow: none; }
+.card-header { background: #efe8d8; border-bottom: 1px solid var(--line); font-weight: 600; }
+.table { --bs-table-bg: transparent; }
+.table thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .5px; color: #6b6a5c; border-bottom: 2px solid var(--line); }
+.btn-pine { background: var(--pine); border-color: var(--pine); color: #fff; }
+.btn-pine:hover { background: var(--pine-dark); border-color: var(--pine-dark); color: #fff; }
+.btn-clay { background: var(--clay); border-color: var(--clay); color: #fff; }
+.btn-clay:hover { background: #a74630; color: #fff; }
+.stat { padding: .9rem 1.1rem; border-left: 4px solid var(--clay); background: #fffdf8; border-radius: 0 6px 6px 0; border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stat b { font-family: Georgia, serif; font-size: 1.8rem; display: block; line-height: 1.1; }
+.stat small { color: #6b6a5c; text-transform: uppercase; letter-spacing: .5px; font-size: .72rem; }
+.seat-bar { height: 6px; background: #e6dfcf; border-radius: 3px; overflow: hidden; min-width: 70px; }
+.seat-bar i { display: block; height: 100%; background: var(--pine); }
+.seat-bar.full i { background: var(--clay); }
+.auth-box { max-width: 430px; margin: 3rem auto; }
+footer { font-size: .8rem; color: #8a8672; padding: 1rem 0; }
+details > summary { cursor: pointer; color: var(--pine); font-size: .85rem; }
+.pill { font-size: .72rem; font-weight: 600; padding: .25em .6em; border-radius: 20px; white-space: nowrap; }
+.pill-ok { background: #d9ece5; color: #14561b; }
+.pill-warn { background: #f7e6c4; color: #7a5300; }
+.pill-bad { background: #f6d6cd; color: #8a2d18; }
+.pill-grey { background: #e6e2d6; color: #55523f; }
+@media print { .topbar, footer, .no-print { display: none !important; } body { background: #fff; } }

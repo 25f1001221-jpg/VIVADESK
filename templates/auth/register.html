@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Register - VivaDesk{% endblock %}
+{% block body %}
+<div class="auth-box">
+  <h1 class="mb-3">Create an account</h1>
+  <div class="card"><div class="card-body">
+    <form method="post">
+      {{ csrf_field() }}
+      <div class="mb-3"><label class="form-label">I am a</label>
+        <select name="role" class="form-select" id="role" required>
+          <option value="student" {{ 'selected' if form.get('role') != 'examiner' }}>Student</option>
+          <option value="examiner" {{ 'selected' if form.get('role') == 'examiner' }}>Examiner (needs admin approval)</option>
+        </select></div>
+      <div class="mb-3"><label class="form-label">Full name</label>
+        <input name="name" class="form-control" value="{{ form.get('name','') }}" required minlength="2"></div>
+      <div class="mb-3"><label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" value="{{ form.get('email','') }}" required></div>
+      <div class="row">
+        <div class="col mb-3"><label class="form-label">Phone</label>
+          <input name="phone" class="form-control" value="{{ form.get('phone','') }}" pattern="[0-9+ -]{7,15}" title="Digits only, 7 to 15 characters"></div>
+        <div class="col mb-3" id="dept" style="display:none"><label class="form-label">Department</label>
+          <input name="department" class="form-control" value="{{ form.get('department','') }}"></div>
+      </div>
+      <div class="mb-3"><label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" required minlength="6"></div>
+      <div class="mb-3"><label class="form-label">Confirm password</label>
+        <input type="password" name="confirm" class="form-control" required minlength="6"></div>
+      <button class="btn btn-pine w-100">Register</button>
+    </form>
+  </div></div>
+  <p class="mt-3 text-center small">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const role = document.getElementById('role'), dept = document.getElementById('dept');
+  const sync = () => dept.style.display = role.value === 'examiner' ? '' : 'none';
+  role.addEventListener('change', sync); sync();
+</script>
+{% endblock %}

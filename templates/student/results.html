@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<h1 class="mb-3">Results</h1>
+<div class="row g-3">
+  {% for r in rows %}
+  <div class="col-md-6"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">{{ r.exam_name }}</h2>
+    <div class="text-muted small mb-2">{{ r.code }} &middot; {{ r.slot_date }} &middot; examiner {{ r.examiner }}</div>
+    <div class="display-6" style="font-family:Georgia,serif">{{ r.total }} <small class="fs-6 text-muted">/ {{ r.max_marks }}</small></div>
+    <p class="mt-2 mb-3">{{ r.remarks or 'No remarks were added.' }}</p>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('student.scorecard', bid=r.id) }}">Download scorecard</a>
+  </div></div></div>
+  {% else %}<p class="text-muted">No results have been published for you yet.</p>{% endfor %}
+</div>
+{% endblock %}

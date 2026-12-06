@@ -1,0 +1,21 @@
+{% macro pill(text) -%}
+  {%- set t = text|string|lower -%}
+  {%- if t in ['active','available','completed','published','booking open','booked'] -%}{%- set c = 'ok' -%}
+  {%- elif t in ['pending','draft','slot creation','full','closed'] -%}{%- set c = 'warn' -%}
+  {%- elif t in ['cancelled','deactivated','archived'] -%}{%- set c = 'bad' -%}
+  {%- else -%}{%- set c = 'grey' -%}{%- endif -%}
+  <span class="pill pill-{{ c }}">{{ text }}</span>
+{%- endmacro %}
+
+{% macro search(q, placeholder='Search by name or ID') %}
+<form class="d-flex gap-2 mb-3" method="get">
+  <input class="form-control" name="q" value="{{ q }}" placeholder="{{ placeholder }}">
+  <button class="btn btn-pine">Search</button>
+  {% if q %}<a class="btn btn-outline-secondary" href="{{ request.path }}">Clear</a>{% endif %}
+</form>
+{% endmacro %}
+
+{% macro seats(taken, cap) %}
+<div class="seat-bar {{ 'full' if taken >= cap }}"><i style="width: {{ (100 * taken / cap)|round|int }}%"></i></div>
+<small class="text-muted">{{ taken }}/{{ cap }} booked</small>
+{% endmacro %}

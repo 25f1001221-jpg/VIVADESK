@@ -1,0 +1,68 @@
+openapi: 3.0.3
+info:
+  title: VivaDesk API
+  version: 1.0.0
+  description: >
+    JSON API for examinations, slots and bookings. Uses the same session cookie as the website
+    (log in at /login first). Write requests must send the header X-CSRF-Token with the value from GET /api/csrf.
+servers:
+  - url: http://127.0.0.1:5000
+paths:
+  /api/csrf:
+    get:
+      summary: Get the CSRF token for the current session
+      responses:
+        "200": {description: token, content: {application/json: {schema: {type: object, properties: {token: {type: string}}}}}}
+  /api/exams:
+    get:
+      summary: List examinations (drafts are visible to admin only)
+      responses:
+        "200": {description: list of exams}
+        "401": {description: login required}
+  /api/exams/{examId}/slots:
+    get:
+      summary: Slots of an examination with seats left and state
+      parameters:
+        - {name: examId, in: path, required: true, schema: {type: integer}}
+      responses:
+        "200": {description: list of slots}
+  /api/bookings:
+    get:
+      summary: Bookings visible to the caller (student - own, examiner - own slots, admin - all)
+      responses:
+        "200": {description: list of bookings}
+    post:
+      summary: Student books a slot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [slot_id], properties: {slot_id: {type: integer}}}
+      responses:
+        "201": {description: booked}
+        "409": {description: rejected (full, closed, duplicate, overlap)}
+        "403": {description: only students can book}
+  /api/bookings/{bookingId}:
+    delete:
+      summary: Student cancels their booking before the booking deadline
+      parameters:
+        - {name: bookingId, in: path, required: true, schema: {type: integer}}
+      responses:
+        "200": {description: cancelled}
+        "409": {description: cannot cancel}
+  /api/stats:
+    get:
+      summary: Admin - headline counts
+      responses:
+        "200": {description: counts}
+        "403": {description: admin only}
+  /api/examiners:
+    get:
+      summary: Admin - all examiners
+      responses:
+        "200": {description: list}
+  /api/students:
+    get:
+      summary: Admin - all students
+      responses:
+        "200": {description: list}

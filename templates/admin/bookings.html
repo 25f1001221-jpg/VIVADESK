@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_ui.html" import pill %}
+{% block body %}
+<h1 class="mb-3">Bookings <small class="text-muted fs-6">full history</small></h1>
+<form class="d-flex gap-2 mb-3" method="get">
+  <input class="form-control" name="q" value="{{ q }}" placeholder="Student name, email, exam, booking or student ID">
+  <select name="status" class="form-select" style="max-width:160px">
+    <option value="">Any status</option>
+    {% for s in ['booked','completed','cancelled'] %}<option {{ 'selected' if status == s }}>{{ s }}</option>{% endfor %}</select>
+  <button class="btn btn-pine">Filter</button></form>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>#</th><th>Student</th><th>Examination</th><th>When</th><th>Examiner</th><th>Status</th><th>Marks</th><th></th></tr></thead>
+  {% for b in rows %}
+  <tr><td>{{ b.id }}</td><td>{{ b.student }}<div class="small text-muted">{{ b.student_email }}</div></td><td>{{ b.exam_name }}</td>
+    <td class="small">{{ b.slot_date }}<br>{{ b.start_time }}-{{ b.end_time }}</td><td>{{ b.examiner }}</td>
+    <td>{{ pill(b.status) }}</td>
+    <td>{% if b.total is not none %}{{ b.total }} {{ pill('published') if b.published else pill('draft') }}{% else %}-{% endif %}</td>
+    <td class="text-end">{% if b.status == 'booked' %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.booking_move', bid=b.id) }}">Reschedule</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="8" class="text-center text-muted py-4">No bookings match.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

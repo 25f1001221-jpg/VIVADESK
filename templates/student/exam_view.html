@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_ui.html" import pill, seats %}
+{% block body %}
+<a class="small" href="{{ url_for('student.exams') }}">&larr; All examinations</a>
+<h1 class="mt-1 mb-0">{{ exam.name }}</h1>
+<div class="text-muted mb-3">{{ exam.code }} &middot; {{ exam.kind }} &middot; {{ exam.duration_min }} min &middot; booking {{ exam.book_start }} &rarr; {{ exam.book_end }}</div>
+{% if held %}<div class="alert alert-success py-2">You already have a booking for this examination. See <a href="{{ url_for('student.bookings') }}">My bookings</a>.</div>
+{% elif not open_now %}<div class="alert alert-warning py-2">Booking isn't open for this examination at the moment.</div>{% endif %}
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Date</th><th>Time</th><th>Examiner</th><th>Seats</th><th></th></tr></thead>
+  {% for s in slots %}
+  {% set st = slot_state(s) %}
+  <tr><td>{{ s.slot_date }}</td><td>{{ s.start_time }}-{{ s.end_time }}</td><td>{{ s.examiner_name }}</td><td>{{ seats(s.taken, s.capacity) }}</td>
+    <td class="text-end">
+      {% if st == 'Available' and open_now and not held %}
+      <form method="post" action="{{ url_for('student.book', sid=s.id) }}">{{ csrf_field() }}<button class="btn btn-sm btn-pine">Book</button></form>
+      {% else %}{{ pill(st) }}{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="text-center text-muted py-4">No slots have been published yet.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}
